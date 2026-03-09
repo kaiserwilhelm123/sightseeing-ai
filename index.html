@@ -1,0 +1,83 @@
+import java.util.*;
+
+class Attraction {
+    String name;
+    String city;
+    String category;
+    int visitTime; // Minuten
+
+    public Attraction(String name, String city, String category, int visitTime) {
+        this.name = name;
+        this.city = city;
+        this.category = category;
+        this.visitTime = visitTime;
+    }
+}
+
+public class SightseeingAI {
+
+    static List<Attraction> attractions = new ArrayList<>();
+
+    public static void main(String[] args) {
+
+        initDatabase();
+
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println("In welcher Stadt bist du?");
+        String city = scanner.nextLine();
+
+        System.out.println("Welche Sehenswürdigkeiten haben dir bisher gefallen?");
+        String liked = scanner.nextLine();
+
+        System.out.println("Wie viel Zeit hast du (in Stunden)?");
+        int hours = scanner.nextInt();
+        scanner.nextLine();
+
+        System.out.println("Welche Interessen hast du? (Museum, Kirche, Denkmal, Natur)");
+        String interestsInput = scanner.nextLine();
+
+        List<String> interests = Arrays.asList(interestsInput.toLowerCase().split(","));
+
+        List<Attraction> result = recommend(city, interests, hours * 60);
+
+        System.out.println("\nEmpfohlene Sehenswürdigkeiten:");
+
+        for (Attraction a : result) {
+            System.out.println("- " + a.name + " (" + a.category + ")");
+        }
+    }
+
+    static void initDatabase() {
+
+        attractions.add(new Attraction("Kölner Dom", "Köln", "kirche", 90));
+        attractions.add(new Attraction("Museum Ludwig", "Köln", "museum", 120));
+        attractions.add(new Attraction("Schokoladenmuseum", "Köln", "museum", 90));
+        attractions.add(new Attraction("Brandenburger Tor", "Berlin", "denkmal", 30));
+        attractions.add(new Attraction("Pergamonmuseum", "Berlin", "museum", 120));
+        attractions.add(new Attraction("Berliner Dom", "Berlin", "kirche", 60));
+    }
+
+    static List<Attraction> recommend(String city, List<String> interests, int availableTime) {
+
+        List<Attraction> recommendations = new ArrayList<>();
+
+        int usedTime = 0;
+
+        for (Attraction a : attractions) {
+
+            if (!a.city.equalsIgnoreCase(city))
+                continue;
+
+            if (!interests.contains(a.category))
+                continue;
+
+            if (usedTime + a.visitTime <= availableTime) {
+                recommendations.add(a);
+                usedTime += a.visitTime;
+            }
+        }
+
+        return recommendations;
+    }
+}
